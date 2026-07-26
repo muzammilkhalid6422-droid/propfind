@@ -104,7 +104,7 @@ The app will run at `http://localhost:5173` and automatically proxies `/api` req
 
 ## 5. Using the app
 
-1. Go to `http://localhost:5173`
+1. Go to **Live Website:** https://realestate-portal-ebon.vercel.app
 2. Log in with a demo account (buttons on the Login page auto-fill credentials), or register your own account as a "user" or "owner"
 3. **As an owner**: go to "My Properties" → "+ Add Property" to submit a listing (goes to `pending` until an admin approves it)
 4. **As admin**: go to "Admin" in the nav →
@@ -114,6 +114,8 @@ The app will run at `http://localhost:5173` and automatically proxies `/api` req
 5. **As a regular user**: browse `/listings`, use filters, save favorites (♥ icon), and use "Send Inquiry" on a property page to contact the owner
 
 ---
+
+
 
 ## 6. Tech notes
 
