@@ -16,20 +16,23 @@ connectDB();
 const app = express();
 
 // Support a comma-separated list of allowed origins (e.g. local dev URL + deployed frontend URL).
-const allowedOrigins = (process.env.CLIENT_URL || "*")
-  .split(",")
-  .map((o) => o.trim())
-  .filter(Boolean);
+const allowedOrigins = [
+  "http://localhost:5173",
+  process.env.CLIENT_URL,
+].filter(Boolean);
 
 app.use(
   cors({
-    origin: (origin, callback) => {
-      // Allow requests with no origin (server-to-server, curl, health checks)
+    origin: function (origin, callback) {
+      // Allow requests without an origin (Postman, health checks, server-to-server)
       if (!origin) return callback(null, true);
-      if (allowedOrigins.includes("*") || allowedOrigins.includes(origin)) {
+
+      if (allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
-      return callback(new Error("Not allowed by CORS"));
+
+      console.log("Blocked by CORS:", origin);
+      return callback(new Error(`Origin ${origin} is not allowed by CORS`));
     },
     credentials: true,
   })
