@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import api from "../../api/axios";
+import { formatPrice } from "../../utils/currency";
 
 const statusColors = {
   active: "bg-green-100 text-green-700",
@@ -81,7 +82,7 @@ export default function AdminProperties() {
                   </td>
                   <td className="px-4 py-3 text-gray-600">{p.owner?.name}</td>
                   <td className="px-4 py-3 text-gray-600">{p.propertyType} · {p.listingType}</td>
-                  <td className="px-4 py-3 text-gray-600">₹{Number(p.price).toLocaleString("en-IN")}</td>
+                  <td className="px-4 py-3 text-gray-600">{formatPrice(p.price, p.listingType)}</td>
                   <td className="px-4 py-3">
                     <span className={`badge capitalize ${statusColors[p.status] || "bg-gray-100 text-gray-700"}`}>{p.status}</span>
                   </td>

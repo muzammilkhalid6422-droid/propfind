@@ -79,7 +79,7 @@ export default function AdminEditProperty() {
       <form onSubmit={handleSave} className="card p-6 space-y-6">
         <div>
           <h3 className="font-bold text-gray-900 mb-3">Price / Rent</h3>
-          <label className="label">{property.listingType === "Rent" ? "Monthly Rent (₹)" : "Sale Price (₹)"}</label>
+          <label className="label">{property.listingType === "Rent" ? "Monthly Rent (PKR)" : "Sale Price (PKR)"}</label>
           <input type="number" min="0" className="input max-w-xs" value={price} onChange={(e) => setPrice(e.target.value)} />
         </div>
 
@@ -98,9 +98,9 @@ export default function AdminEditProperty() {
           <div>
             <h3 className="font-bold text-gray-900 mb-3">Rental Details</h3>
             <div className="grid grid-cols-2 gap-3">
-              <div><label className="label">Deposit (₹)</label><input type="number" min="0" className="input" value={rental.deposit} onChange={(e) => setRental({ ...rental, deposit: e.target.value })} /></div>
+              <div><label className="label">Deposit (PKR)</label><input type="number" min="0" className="input" value={rental.deposit} onChange={(e) => setRental({ ...rental, deposit: e.target.value })} /></div>
               <div><label className="label">Lease Term (months)</label><input type="number" min="0" className="input" value={rental.leaseTermMonths} onChange={(e) => setRental({ ...rental, leaseTermMonths: e.target.value })} /></div>
-              <div><label className="label">Maintenance (₹/mo)</label><input type="number" min="0" className="input" value={rental.maintenanceCharges} onChange={(e) => setRental({ ...rental, maintenanceCharges: e.target.value })} /></div>
+              <div><label className="label">Maintenance (PKR/mo)</label><input type="number" min="0" className="input" value={rental.maintenanceCharges} onChange={(e) => setRental({ ...rental, maintenanceCharges: e.target.value })} /></div>
               <div>
                 <label className="label">Furnishing</label>
                 <select className="input" value={rental.furnishing} onChange={(e) => setRental({ ...rental, furnishing: e.target.value })}>

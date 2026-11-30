@@ -3,14 +3,7 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
 
-const formatPrice = (price, listingType) => {
-  const n = Number(price);
-  let display;
-  if (n >= 10000000) display = `₹${(n / 10000000).toFixed(2)} Cr`;
-  else if (n >= 100000) display = `₹${(n / 100000).toFixed(2)} L`;
-  else display = `₹${n.toLocaleString("en-IN")}`;
-  return listingType === "Rent" ? `${display}/mo` : display;
-};
+import { formatPKR, formatPrice } from "../utils/currency";
 
 export default function PropertyDetail() {
   const { id } = useParams();
@@ -33,7 +26,7 @@ export default function PropertyDetail() {
   useEffect(() => {
     if (user) {
       api.get("/favorites").then((res) => setIsFav(res.data.some((f) => f.property._id === id))).catch(() => {});
-      setContactForm((f) => ({ ...f, name: user.name, email: user.email }));
+      setContactForm((f) => ({ ...f, name: user.name, email: user.email, phone: user.phone || f.phone }));
     }
   }, [user, id]);
 
@@ -64,6 +57,14 @@ export default function PropertyDetail() {
   if (!property) return <div className="text-center py-24 text-gray-400">Property not found.</div>;
 
   const { housingDetails: h = {}, rentalDetails: r = {}, address = {} } = property;
+  const valuationQuery = new URLSearchParams({
+    city: address.city || "",
+    listingType: property.listingType,
+    propertyType: property.propertyType,
+    areaSqft: h.areaSqft || "",
+    property: id,
+  });
+  const isOwnListing = user?._id === property.owner?._id;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -106,6 +107,7 @@ export default function PropertyDetail() {
             </div>
 
             <div className="text-3xl font-extrabold text-brand-700 mt-4">{formatPrice(property.price, property.listingType)}</div>
+            <Link to={`/valuation?${valuationQuery}`} className="mt-3 inline-block text-sm font-semibold text-brand-700 hover:underline">Estimate this property's value</Link>
 
             {/* Housing details */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6">
@@ -143,9 +145,9 @@ export default function PropertyDetail() {
                 <h2 className="font-bold text-gray-900 mb-2">Rental Details</h2>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                   {[
-                    ["Deposit", `₹${(r.deposit || 0).toLocaleString("en-IN")}`],
+                    ["Deposit", formatPKR(r.deposit)],
                     ["Lease Term", `${r.leaseTermMonths || 0} months`],
-                    ["Maintenance", `₹${(r.maintenanceCharges || 0).toLocaleString("en-IN")}/mo`],
+                    ["Maintenance", formatPrice(r.maintenanceCharges, "Rent")],
                     ["Furnishing", r.furnishing || "N/A"],
                   ].map(([label, val]) => (
                     <div key={label} className="card p-4 text-center">
@@ -165,12 +167,16 @@ export default function PropertyDetail() {
             <h3 className="font-bold text-gray-900 mb-1">Contact Owner</h3>
             <p className="text-sm text-gray-500 mb-4">{property.owner?.name}</p>
 
+            {property.owner && !isOwnListing && property.status === "active" && (
+              <Link to={`/messages?property=${id}`} className="btn-primary w-full mb-3">Chat with Owner</Link>
+            )}
+            {isOwnListing && <Link to="/messages" className="btn-primary w-full mb-3">Open Messages</Link>}
             {contactStatus === "sent" ? (
               <div className="bg-green-50 text-green-700 text-sm px-3 py-3 rounded-lg">
                 ✓ Your message has been sent to the owner. They'll reach out to you soon.
               </div>
             ) : !showContact ? (
-              <button onClick={() => setShowContact(true)} className="btn-primary w-full">Send Inquiry</button>
+              <button onClick={() => setShowContact(true)} className="btn-outline w-full">Send Inquiry</button>
             ) : (
               <form onSubmit={handleContactSubmit} className="space-y-3">
                 <input required placeholder="Your name" className="input" value={contactForm.name} onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })} />

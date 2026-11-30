@@ -19,7 +19,7 @@ export default function FilterSidebar({ filters, setFilters, onApply, onReset })
         <label className="label">City</label>
         <input
           className="input"
-          placeholder="e.g. Agra"
+          placeholder="e.g. Lahore"
           value={filters.city || ""}
           onChange={(e) => handleChange("city", e.target.value)}
         />
@@ -59,11 +59,11 @@ export default function FilterSidebar({ filters, setFilters, onApply, onReset })
 
       <div className="grid grid-cols-2 gap-2">
         <div>
-          <label className="label">Min Price</label>
+          <label className="label">Min Price (PKR)</label>
           <input type="number" className="input" placeholder="0" value={filters.minPrice || ""} onChange={(e) => handleChange("minPrice", e.target.value)} />
         </div>
         <div>
-          <label className="label">Max Price</label>
+          <label className="label">Max Price (PKR)</label>
           <input type="number" className="input" placeholder="Any" value={filters.maxPrice || ""} onChange={(e) => handleChange("maxPrice", e.target.value)} />
         </div>
       </div>

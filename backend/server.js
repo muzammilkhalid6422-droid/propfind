@@ -4,12 +4,15 @@ const dotenv = require("dotenv");
 dotenv.config();
 
 const connectDB = require("./config/db");
+const { uploadDirectory, uploadUrl } = require("./config/propertyImages");
 
 const authRoutes = require("./routes/authRoutes");
 const propertyRoutes = require("./routes/propertyRoutes");
 const favoriteRoutes = require("./routes/favoriteRoutes");
 const inquiryRoutes = require("./routes/inquiryRoutes");
 const adminRoutes = require("./routes/adminRoutes");
+const chatRoutes = require("./routes/chatRoutes");
+const assistantRoutes = require("./routes/assistantRoutes");
 
 connectDB();
 
@@ -18,6 +21,7 @@ const app = express();
 // Support a comma-separated list of allowed origins (e.g. local dev URL + deployed frontend URL).
 const allowedOrigins = [
   "http://localhost:5173",
+  "http://localhost:5174",
   process.env.CLIENT_URL,
 ].filter(Boolean);
 
@@ -41,12 +45,21 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 app.get("/api/health", (req, res) => res.json({ status: "OK", message: "Real Estate API is running" }));
+if (process.env.NODE_ENV !== "production") {
+  app.use(uploadUrl, express.static(uploadDirectory, {
+    index: false,
+    redirect: false,
+    setHeaders: (res) => res.setHeader("X-Content-Type-Options", "nosniff"),
+  }));
+}
 
 app.use("/api/auth", authRoutes);
 app.use("/api/properties", propertyRoutes);
 app.use("/api/favorites", favoriteRoutes);
 app.use("/api/inquiries", inquiryRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/chat", chatRoutes);
+app.use("/api/assistant", assistantRoutes);
 
 // 404 handler
 app.use((req, res) => res.status(404).json({ message: "Route not found" }));

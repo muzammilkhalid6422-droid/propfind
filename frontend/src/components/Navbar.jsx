@@ -37,15 +37,18 @@ export default function Navbar() {
             NestFind
           </Link>
 
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden xl:flex items-center gap-1">
             <NavItem to="/">Home</NavItem>
             <NavItem to="/listings">Browse</NavItem>
+            <NavItem to="/valuation">Valuation</NavItem>
+            <NavItem to="/help">Help Desk</NavItem>
             {user && <NavItem to="/favorites">Favorites</NavItem>}
+            {user && <NavItem to="/messages">Messages</NavItem>}
             {(user?.role === "owner" || user?.role === "admin") && <NavItem to="/my-properties">My Properties</NavItem>}
             {user?.role === "admin" && <NavItem to="/admin">Admin</NavItem>}
           </nav>
 
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden xl:flex items-center gap-2">
             {!user ? (
               <>
                 <Link to="/login" className="btn-outline btn-sm">Log in</Link>
@@ -53,16 +56,13 @@ export default function Navbar() {
               </>
             ) : (
               <>
-                <span className="text-sm text-gray-600">
-                  Hi, <span className="font-semibold text-gray-900">{user.name.split(" ")[0]}</span>
-                  <span className="badge bg-brand-100 text-brand-700 ml-2 capitalize">{user.role}</span>
-                </span>
+                <NavItem to="/profile">Profile</NavItem>
                 <button onClick={handleLogout} className="btn-outline btn-sm">Log out</button>
               </>
             )}
           </div>
 
-          <button className="md:hidden p-2" onClick={() => setOpen(!open)} aria-label="Toggle menu">
+          <button className="xl:hidden p-2" onClick={() => setOpen(!open)} aria-label="Toggle menu" aria-expanded={open}>
             <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
             </svg>
@@ -70,10 +70,14 @@ export default function Navbar() {
         </div>
 
         {open && (
-          <div className="md:hidden pb-4 flex flex-col gap-1">
+          <div className="xl:hidden pb-4 flex flex-col gap-1" onClick={() => setOpen(false)}>
             <NavItem to="/">Home</NavItem>
             <NavItem to="/listings">Browse</NavItem>
+            <NavItem to="/valuation">Valuation</NavItem>
+            <NavItem to="/help">Help Desk</NavItem>
             {user && <NavItem to="/favorites">Favorites</NavItem>}
+            {user && <NavItem to="/messages">Messages</NavItem>}
+            {user && <NavItem to="/profile">Profile</NavItem>}
             {(user?.role === "owner" || user?.role === "admin") && <NavItem to="/my-properties">My Properties</NavItem>}
             {user?.role === "admin" && <NavItem to="/admin">Admin</NavItem>}
             <div className="flex gap-2 mt-2">

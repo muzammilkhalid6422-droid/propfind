@@ -6,7 +6,7 @@ export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [form, setForm] = useState({ email: "", password: "" });
+  const [form, setForm] = useState({ identifier: "", password: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -15,8 +15,8 @@ export default function Login() {
     setError("");
     setLoading(true);
     try {
-      await login(form.email, form.password);
-      navigate(location.state?.from || "/");
+      await login(form.identifier, form.password);
+      navigate(location.state?.from || "/", { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || "Login failed");
     } finally {
@@ -26,9 +26,9 @@ export default function Login() {
 
   const fillDemo = (role) => {
     const creds = {
-      admin: { email: "admin@realestate.com", password: "admin123" },
-      owner: { email: "owner@realestate.com", password: "owner123" },
-      user: { email: "user@realestate.com", password: "user123" },
+      admin: { identifier: "admin@realestate.com", password: "admin123" },
+      owner: { identifier: "owner@realestate.com", password: "owner123" },
+      user: { identifier: "user@realestate.com", password: "user123" },
     };
     setForm(creds[role]);
   };
@@ -43,12 +43,12 @@ export default function Login() {
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
-            <label className="label">Email</label>
-            <input type="email" required className="input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+            <label className="label" htmlFor="login-identifier">Email or username</label>
+            <input id="login-identifier" type="text" autoComplete="username" required className="input" value={form.identifier} onChange={(e) => setForm({ ...form, identifier: e.target.value })} />
           </div>
           <div>
-            <label className="label">Password</label>
-            <input type="password" required className="input" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+            <label className="label" htmlFor="login-password">Password</label>
+            <input id="login-password" type="password" autoComplete="current-password" required className="input" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
           </div>
           <button type="submit" disabled={loading} className="btn-primary w-full">{loading ? "Logging in..." : "Log In"}</button>
         </form>

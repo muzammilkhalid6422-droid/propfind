@@ -1,14 +1,7 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
-const formatPrice = (price, listingType) => {
-  const n = Number(price);
-  let display;
-  if (n >= 10000000) display = `₹${(n / 10000000).toFixed(2)} Cr`;
-  else if (n >= 100000) display = `₹${(n / 100000).toFixed(2)} L`;
-  else display = `₹${n.toLocaleString("en-IN")}`;
-  return listingType === "Rent" ? `${display}/mo` : display;
-};
+import { formatPrice } from "../utils/currency";
 
 const statusColors = {
   active: "bg-green-100 text-green-700",

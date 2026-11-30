@@ -46,7 +46,7 @@ npm install
 cp .env.example .env
 ```
 
-Open `.env` and set your MongoDB connection string, a JWT secret, and Cloudinary credentials:
+Open `.env` and set your MongoDB connection string and a JWT secret. Add Cloudinary credentials if you want to use cloud storage:
 
 ```
 PORT=5000
@@ -54,15 +54,15 @@ MONGO_URI=mongodb://127.0.0.1:27017/realestate
 JWT_SECRET=replace_with_a_long_random_string
 JWT_EXPIRES_IN=7d
 CLIENT_URL=http://localhost:5173
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
 ```
 
 > If using Atlas, `MONGO_URI` will look like:
 > `mongodb+srv://<username>:<password>@cluster0.xxxxx.mongodb.net/realestate`
 
-> Property images are uploaded to **Cloudinary** (not saved to local disk), so they survive redeploys.
+> Local development stores property images in `backend/uploads/` when Cloudinary credentials are blank. Production image uploads require Cloudinary.
 > Create a free account at [cloudinary.com](https://cloudinary.com) → Dashboard → copy your Cloud Name, API Key, and API Secret.
 
 **(Optional but recommended) Seed the database** with demo users and sample properties:
@@ -98,7 +98,7 @@ npm install
 npm run dev
 ```
 
-The app will run at `http://localhost:5173` and automatically proxies `/api` requests to the backend on port 5000 (see `vite.config.js`), so no extra config is needed.
+The app runs at `http://localhost:5174` and automatically proxies `/api` requests to the backend on port 5000 (see `vite.config.js`), so no extra config is needed.
 
 ---
 
@@ -120,7 +120,7 @@ The app will run at `http://localhost:5173` and automatically proxies `/api` req
 ## 6. Tech notes
 
 - Auth: JWT stored in `localStorage`, sent as `Authorization: Bearer <token>` on each request
-- Image uploads: streamed directly to **Cloudinary** (no local disk storage), so listings keep their photos across redeploys/restarts
+- Image uploads: stored in **Cloudinary** when configured, or in `backend/uploads/` during local development
 - New owner listings default to `status: "pending"` and require admin approval before appearing in public search results; admin-created listings go live immediately
 - Editing an already-active listing (as an owner) resets it to `pending` for re-approval; admin edits via the admin panel do not require re-approval
 - **Anti-spam protections** (registration is open to the public, so these guard the funnel):

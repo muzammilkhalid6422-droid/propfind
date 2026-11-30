@@ -126,7 +126,7 @@ export default function AddProperty() {
               </div>
             </div>
             <div>
-              <label className="label">{form.listingType === "Rent" ? "Monthly Rent (₹)" : "Sale Price (₹)"}</label>
+              <label className="label">{form.listingType === "Rent" ? "Monthly Rent (PKR)" : "Sale Price (PKR)"}</label>
               <input required type="number" min="0" className="input" value={form.price} onChange={(e) => update(null, "price", e.target.value)} />
             </div>
           </div>
@@ -158,9 +158,9 @@ export default function AddProperty() {
           <div>
             <h2 className="font-bold text-gray-900 mb-3">Rental Details</h2>
             <div className="grid grid-cols-2 gap-3">
-              <div><label className="label">Deposit (₹)</label><input type="number" min="0" className="input" value={form.rentalDetails.deposit} onChange={(e) => update("rentalDetails", "deposit", e.target.value)} /></div>
+              <div><label className="label">Deposit (PKR)</label><input type="number" min="0" className="input" value={form.rentalDetails.deposit} onChange={(e) => update("rentalDetails", "deposit", e.target.value)} /></div>
               <div><label className="label">Lease Term (months)</label><input type="number" min="0" className="input" value={form.rentalDetails.leaseTermMonths} onChange={(e) => update("rentalDetails", "leaseTermMonths", e.target.value)} /></div>
-              <div><label className="label">Maintenance (₹/mo)</label><input type="number" min="0" className="input" value={form.rentalDetails.maintenanceCharges} onChange={(e) => update("rentalDetails", "maintenanceCharges", e.target.value)} /></div>
+              <div><label className="label">Maintenance (PKR/mo)</label><input type="number" min="0" className="input" value={form.rentalDetails.maintenanceCharges} onChange={(e) => update("rentalDetails", "maintenanceCharges", e.target.value)} /></div>
               <div>
                 <label className="label">Furnishing</label>
                 <select className="input" value={form.rentalDetails.furnishing} onChange={(e) => update("rentalDetails", "furnishing", e.target.value)}>

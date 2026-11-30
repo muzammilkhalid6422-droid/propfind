@@ -13,8 +13,10 @@ export const AuthProvider = ({ children }) => {
     setLoading(false);
   }, []);
 
-  const login = async (email, password) => {
-    const { data } = await api.post("/auth/login", { email, password });
+  const login = async (identifier, password) => {
+    const loginName = identifier.trim();
+    const credentials = loginName.includes("@") ? { email: loginName } : { username: loginName };
+    const { data } = await api.post("/auth/login", { ...credentials, password });
     localStorage.setItem("nestfind_user", JSON.stringify(data));
     setUser(data);
     return data;
@@ -32,8 +34,16 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
+  const updateProfile = async (details) => {
+    const { data } = await api.patch("/auth/me", details);
+    const updated = { ...user, ...data };
+    localStorage.setItem("nestfind_user", JSON.stringify(updated));
+    setUser(updated);
+    return updated;
+  };
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, updateProfile }}>
       {children}
     </AuthContext.Provider>
   );

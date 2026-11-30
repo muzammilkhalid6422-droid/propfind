@@ -1,5 +1,5 @@
 const Property = require("../models/Property");
-const { uploadManyToCloudinary } = require("../config/cloudinary");
+const { savePropertyImages, removeLocalPropertyImages } = require("../config/propertyImages");
 
 // @desc Get all properties with filters (public - only shows active listings)
 // @route GET /api/properties
@@ -76,6 +76,7 @@ const getPropertyById = async (req, res) => {
 const MAX_LISTINGS_PER_DAY = 10;
 
 const createProperty = async (req, res) => {
+  let uploadedImages = [];
   try {
     // Admins are trusted; only throttle owner accounts.
     if (req.user.role === "owner") {
@@ -91,10 +92,6 @@ const createProperty = async (req, res) => {
     const body = { ...req.body };
     body.owner = req.user._id;
 
-    if (req.files && req.files.length > 0) {
-      body.images = await uploadManyToCloudinary(req.files);
-    }
-
     // Admin-created listings go live immediately; owner listings need approval
     body.status = req.user.role === "admin" ? "active" : "pending";
 
@@ -102,16 +99,20 @@ const createProperty = async (req, res) => {
     if (typeof body.rentalDetails === "string") body.rentalDetails = JSON.parse(body.rentalDetails);
     if (typeof body.address === "string") body.address = JSON.parse(body.address);
 
+    uploadedImages = await savePropertyImages(req.files);
+    if (uploadedImages.length) body.images = uploadedImages;
     const property = await Property.create(body);
-    res.status(201).json(property);
+    return res.status(201).json(property);
   } catch (err) {
-    res.status(400).json({ message: err.message });
+    await removeLocalPropertyImages(uploadedImages);
+    res.status(err.status || 400).json({ message: err.message });
   }
 };
 
 // @desc Update a property (owner of listing or admin)
 // @route PUT /api/properties/:id
 const updateProperty = async (req, res) => {
+  let uploadedImages = [];
   try {
     const property = await Property.findById(req.params.id);
     if (!property) return res.status(404).json({ message: "Property not found" });
@@ -126,9 +127,9 @@ const updateProperty = async (req, res) => {
     if (typeof body.rentalDetails === "string") body.rentalDetails = JSON.parse(body.rentalDetails);
     if (typeof body.address === "string") body.address = JSON.parse(body.address);
 
-    if (req.files && req.files.length > 0) {
-      const newUrls = await uploadManyToCloudinary(req.files);
-      body.images = [...(property.images || []), ...newUrls];
+    uploadedImages = await savePropertyImages(req.files);
+    if (uploadedImages.length) {
+      body.images = [...(property.images || []), ...uploadedImages];
     }
 
     // Non-admins editing an already-active listing send it back for re-approval
@@ -140,7 +141,8 @@ const updateProperty = async (req, res) => {
     await property.save();
     res.json(property);
   } catch (err) {
-    res.status(400).json({ message: err.message });
+    await removeLocalPropertyImages(uploadedImages);
+    res.status(err.status || 400).json({ message: err.message });
   }
 };
 

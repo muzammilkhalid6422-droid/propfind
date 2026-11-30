@@ -11,6 +11,10 @@ import Register from "./pages/Register";
 import Favorites from "./pages/Favorites";
 import AddProperty from "./pages/AddProperty";
 import MyProperties from "./pages/MyProperties";
+import Messages from "./pages/Messages";
+import Profile from "./pages/Profile";
+import Valuation from "./pages/Valuation";
+import HelpDesk from "./pages/HelpDesk";
 
 import AdminLayout from "./pages/admin/AdminLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
@@ -30,6 +34,10 @@ export default function App() {
           <Route path="/property/:id" element={<PropertyDetail />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/valuation" element={<Valuation />} />
+          <Route path="/help" element={<HelpDesk />} />
+          <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+          <Route path="/messages/:id?" element={<ProtectedRoute><Messages /></ProtectedRoute>} />
 
           <Route path="/favorites" element={<ProtectedRoute><Favorites /></ProtectedRoute>} />
 
@@ -37,7 +45,7 @@ export default function App() {
           <Route path="/my-properties/add" element={<ProtectedRoute roles={["owner", "admin"]}><AddProperty /></ProtectedRoute>} />
           <Route path="/my-properties/edit/:id" element={<ProtectedRoute roles={["owner", "admin"]}><AddProperty /></ProtectedRoute>} />
 
-          <Route path="/admin" element={<ProtectedRoute roles={["admin"]}><AdminLayout /></ProtectedRoute>}>
+          <Route path="/admin" element={<ProtectedRoute roles={["admin"]} loginOnRoleMismatch><AdminLayout /></ProtectedRoute>}>
             <Route index element={<AdminDashboard />} />
             <Route path="properties" element={<AdminProperties />} />
             <Route path="properties/:id/edit" element={<AdminEditProperty />} />
